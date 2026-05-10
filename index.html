@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FluxRoutine Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pagi-bg: linear-gradient(135deg, #fff9c4 0%, #ffffff 100%);
+            --siang-bg: linear-gradient(135deg, #c8e6c9 0%, #fff9c4 100%);
+            --sore-bg: linear-gradient(135deg, #1a237e 0%, #4caf50 100%);
+            --malam-bg: linear-gradient(135deg, #000000 0%, #1a237e 100%);
+            --glass: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-dark: #2c3e50;
+            --text-light: #ecf0f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background 1s ease, color 0.5s ease;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background: var(--pagi-bg);
+            color: var(--text-dark);
+        }
+
+        /* --- Welcome / Registration Screen --- */
+        #setup-screen {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .logo-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #1a237e, #4caf50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .setup-card {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        input[type="text"], input[type="number"], input[type="time"], select {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: #4caf50; }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: #1a237e;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+        }
+
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* --- Main App Screen --- */
+        #app-screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h2 { font-weight: 800; }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .clock {
+            font-size: 3.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0;
+            line-height: 1;
+        }
+
+        .session-tag {
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            background: rgba(255,255,255,0.4);
+            padding: 20px;
+            border-radius: 18px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.7); transform: scale(1.05); color: #1a237e;}
+
+        /* --- Modal & Search --- */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            color: #333;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .search-results {
+            margin-top: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            border-radius: 12px;
+        }
+
+        .search-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            font-weight: 600;
+            background: #fafafa;
+        }
+        .search-item:hover { background: #e0f7fa; }
+
+        .log-item {
+            background: rgba(255,255,255,0.3);
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        #btn-selesai {
+            display: none;
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            margin-top: 10px;
+            width: 100%;
+            max-width: 500px;
+            font-size: 1.2rem;
+            padding: 20px;
+            letter-spacing: 2px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #f0f4f8;
+            padding: 15px 10px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #e1e8ed;
+        }
+
+        .stat-val { font-weight: 800; font-size: 1.4rem; color: #1a237e; }
+        .stat-unit { font-size: 0.8rem; color: #7f8c8d; font-weight: 600; margin-bottom: 5px; }
+
+        .btn-cancel { background: #ecf0f1; color: #7f8c8d; box-shadow: none; }
+        .btn-cancel:hover { background: #bdc3c7; color: white;}
+
+        /* Dark Mode Override for Evening/Night */
+        .is-dark { color: var(--text-light); }
+        .is-dark .glass-card { background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.1); }
+        .is-dark .action-btn { background: rgba(0,0,0,0.4); color: white; border-color: rgba(255,255,255,0.2); }
+        .is-dark .action-btn:hover { background: rgba(255,255,255,0.2); }
+        .is-dark .log-item { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="setup-screen">
+        <h1 class="logo-title">FluxRoutine Pro</h1>
+        <p style="margin-bottom: 30px; color: #7f8c8d; font-weight: 600;">Daily Tracker & Nutrition</p>
+        <div class="setup-card">
+            <h3 style="margin-bottom: 15px;">Siapa namamu?</h3>
+            <input type="text" id="user-name-input" placeholder="Ketik nama panggilanmu...">
+            <button onclick="registerUser()">Mulai Sekarang</button>
+        </div>
+    </div>
+
+    <div id="app-screen">
+        <div class="header">
+            <h2 id="greeting">Hi, User!</h2>
+            <button onclick="openModal('modal-settings')" style="width: auto; padding: 10px 18px; margin:0; background: rgba(0,0,0,0.1); color: inherit; border-radius: 12px; box-shadow:none;">⚙️ Set Jam</button>
+        </div>
+
+        <div class="glass-card">
+            <div class="clock" id="live-clock">00:00</div>
+            <div class="session-tag" id="current-session">MEMUAT...</div>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin-bottom: 5px;">Aktivitas Sekarang</h3>
+            <div class="actions">
+                <div class="action-btn" onclick="openModal('modal-makan')">🍱 Makan</div>
+                <div id="btn-olahraga" class="action-btn" onclick="openModal('modal-olahraga')" style="display: none;">🏃 Olahraga</div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin-bottom: 15px;">Riwayat Sesi Ini</h3>
+            <div id="session-logs">
+                </div>
+        </div>
+
+        <button id="btn-selesai" onclick="showSummary()">SELESAI HARI INI</button>
+    </div>
+
+    <div id="modal-makan" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 15px;">Input Makanan</h2>
+            <input type="text" id="food-search" placeholder="Ketik: Nasi, Telur, Roti..." oninput="searchFood()">
+            <div id="search-results" class="search-results"></div>
+            
+            <div id="food-detail" style="display: none; margin-top: 20px; background: #f8f9fa; padding: 15px; border-radius: 12px; border: 1px solid #e9ecef;">
+                <h3 id="selected-food-name" style="color: #1a237e; margin-bottom: 10px;"></h3>
+                <label id="unit-label" style="font-weight: 600; font-size: 0.9rem;">Jumlah:</label>
+                <input type="number" id="food-qty" value="1" min="0.1" step="0.1">
+                <button onclick="addFoodLog()">Simpan Makanan</button>
+            </div>
+            <button class="btn-cancel" onclick="closeModal()">Batal</button>
+        </div>
+    </div>
+
+    <div id="modal-olahraga" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 15px;">Input Olahraga</h2>
+            <label style="font-weight: 600; font-size: 0.9rem;">Pilih Jenis:</label>
+            <select id="exercise-type" onchange="toggleExerciseFields()">
+                <option value="Lari">Lari</option>
+                <option value="Push Up">Push Up</option>
+                <option value="Sit Up">Sit Up</option>
+            </select>
+            
+            <div id="fields-lari" style="margin-top: 10px;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Jarak (km):</label>
+                <input type="number" id="run-dist" placeholder="Contoh: 2">
+            </div>
+            <div id="fields-reps" style="display:none; margin-top: 10px;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Jumlah Repetisi (x):</label>
+                <input type="number" id="ex-reps" placeholder="Contoh: 50">
+            </div>
+            
+            <div style="margin-top: 10px;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Waktu Ditempuh (Menit):</label>
+                <input type="number" id="ex-time" placeholder="Contoh: 15">
+            </div>
+            
+            <button onclick="addExerciseLog()">Simpan Olahraga</button>
+            <button class="btn-cancel" onclick="closeModal()">Batal</button>
+        </div>
+    </div>
+
+    <div id="modal-settings" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">Atur Jam Rutinitas</h2>
+            <div class="settings-grid">
+                <span>Pagi Mulai:</span> <input type="time" id="set-pagi" value="05:00">
+                <span>Siang Mulai:</span> <input type="time" id="set-siang" value="11:00">
+                <span>Sore Mulai:</span> <input type="time" id="set-sore" value="15:30">
+                <span>Malam Mulai:</span> <input type="time" id="set-malam" value="18:30">
+            </div>
+            <button onclick="saveSettings()">Simpan Pengaturan</button>
+            <button class="btn-cancel" onclick="closeModal()">Tutup</button>
+        </div>
+    </div>
+
+    <div id="modal-summary" class="modal">
+        <div class="modal-content">
+            <h2 class="logo-title" style="font-size: 2rem; text-align: center;">Rekap Hari Ini</h2>
+            <p id="summary-date" style="text-align: center; color: #7f8c8d; font-weight: 600;"></p>
+            
+            <div class="summary-stats">
+                <div class="stat-box">
+                    <div class="stat-unit">KALORI</div>
+                    <div class="stat-val" id="sum-cal">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-unit">PROTEIN (g)</div>
+                    <div class="stat-val" id="sum-prot">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-unit">KARBO (g)</div>
+                    <div class="stat-val" id="sum-carb">0</div>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 10px; font-size: 1rem;">Rincian Aktivitas:</h3>
+            <div id="summary-list" style="background: #f8f9fa; padding: 15px; border-radius: 12px; max-height: 200px; overflow-y: auto; font-size: 0.95rem; line-height: 1.6;">
+                </div>
+
+            <button onclick="closeModal()" style="margin-top: 20px;">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Database Nutrisi Makanan ---
+        const foodDB = [
+            { name: "Nasi Putih", type: "gram", cal: 1.75, prot: 0.03, carb: 0.4 },
+            { name: "Nasi Merah", type: "gram", cal: 1.1, prot: 0.02, carb: 0.23 },
+            { name: "Nanas", type: "gram", cal: 0.5, prot: 0.005, carb: 0.13 },
+            { name: "Roti Tawar", type: "lembar", cal: 70, prot: 2.5, carb: 13 },
+            { name: "Roti Gandum", type: "lembar", cal: 80, prot: 4, carb: 15 },
+            { name: "Mie Instan", type: "porsi", cal: 350, prot: 8, carb: 50 },
+            { name: "Telur Rebus", type: "butir", cal: 70, prot: 6, carb: 0.6 },
+            { name: "Telur Ceplok", type: "butir", cal: 90, prot: 6, carb: 0.5 },
+            { name: "Kentang Rebus", type: "gram", cal: 0.8, prot: 0.02, carb: 0.17 },
+            { name: "Ketela/Singkong", type: "gram", cal: 1.1, prot: 0.015, carb: 0.25 },
+            { name: "Ayam Goreng (Dada)", type: "potong", cal: 250, prot: 25, carb: 0 },
+            { name: "Ayam Bakar", type: "potong", cal: 200, prot: 26, carb: 0 },
+            { name: "Tempe Goreng", type: "potong", cal: 118, prot: 6, carb: 5 },
+            { name: "Tahu Goreng", type: "potong", cal: 80, prot: 4, carb: 3 },
+              { name: "Dimsum", type: "butir", cal: 50, prot: 3.5, carb: 6 },
+    { name: "Dimsum Keju", type: "butir", cal: 75, prot: 4, carb: 7 },
+    { name: "Pisang", type: "buah", cal: 105, prot: 1.3, carb: 27 },
+    { name: "Apel", type: "buah", cal: 95, prot: 0.5, carb: 25 },
+    { name: "Pepaya", type: "potong", cal: 45, prot: 0.5, carb: 11 },
+    { name: "Bihun", type: "gram", cal: 3.5, prot: 0.07, carb: 0.8 },
+    { name: "Jajan (Camilan)", type: "gram", cal: 5.2, prot: 0.05, carb: 0.65 }
+
+        ];
+
+        let currentUser = null;
+        let settings = { pagi: "05:00", siang: "11:00", sore: "15:30", malam: "18:30" };
+        let dailyLogs = []; 
+        let selectedFood = null;
+        let currentSessionName = "";
+
+        // --- Inisialisasi Aplikasi ---
+        function init() {
+            const savedName = localStorage.getItem('flux_name');
+            const savedSettings = localStorage.getItem('flux_settings');
+            const savedLogs = localStorage.getItem('flux_logs');
+            const savedDate = localStorage.getItem('flux_date');
+
+            // Cek apakah user sudah daftar
+            if (savedName) {
+                currentUser = savedName;
+                document.getElementById('setup-screen').style.display = 'none';
+                document.getElementById('app-screen').style.display = 'flex';
+                document.getElementById('greeting').innerText = `Hi, ${currentUser}!`;
+            }
+
+            // Load Setting Jam
+            if (savedSettings) settings = JSON.parse(savedSettings);
+            
+            // Cek Ganti Hari (Reset Data)
+            const today = new Date().toLocaleDateString();
+            if (savedDate !== today) {
+                dailyLogs = [];
+                localStorage.setItem('flux_logs', JSON.stringify([]));
+                localStorage.setItem('flux_date', today);
+            } else if (savedLogs) {
+                dailyLogs = JSON.parse(savedLogs);
+            }
+
+            updateSettingsUI();
+            startClock();
+        }
+
+        // --- Fungsi Register Nama ---
+        function registerUser() {
+            const name = document.getElementById('user-name-input').value;
+            if (name.trim() === "") return alert("Masukkan namamu dulu ya!");
+            localStorage.setItem('flux_name', name);
+            location.reload(); // Reload halaman biar langsung masuk
+        }
+
+        // --- Jam & Deteksi Waktu ---
+        function startClock() {
+            // Jalankan langsung tanpa nunggu 1 detik
+            updateAppCycle(new Date());
+            
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('live-clock').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                updateAppCycle(now);
+            }, 1000);
+        }
+
+        function updateAppCycle(now) {
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            const timeToMin = (t) => {
+                const [h, m] = t.split(':').map(Number);
+                return h * 60 + m;
+            };
+
+            const pMin = timeToMin(settings.pagi);
+            const sMin = timeToMin(settings.siang);
+            const srMin = timeToMin(settings.sore);
+            const mMin = timeToMin(settings.malam);
+
+            let session = "";
+            let bg = "";
+            let isDark = false;
+
+            // Logika Pembagian Waktu
+            if (currentTime >= pMin && currentTime < sMin) {
+                session = "PAGI";
+                bg = "var(--pagi-bg)";
+            } else if (currentTime >= sMin && currentTime < srMin) {
+                session = "SIANG";
+                bg = "var(--siang-bg)";
+            } else if (currentTime >= srMin && currentTime < mMin) {
+                session = "SORE";
+                bg = "var(--sore-bg)";
+                isDark = true;
+            } else {
+                session = "MALAM";
+                bg = "var(--malam-bg)";
+                isDark = true;
+            }
+
+            // Render ulang log HANYA jika sesinya berganti
+            if (currentSessionName !== session) {
+                currentSessionName = session;
+                renderSessionLogs();
+            }
+
+            // Ganti Tema Layar
+            document.body.style.background = bg;
+            document.getElementById('current-session').innerText = `Sesi: ${session}`;
+            
+            // Tampilkan tombol olahraga hanya Pagi & Sore
+            const exBtn = document.getElementById('btn-olahraga');
+            exBtn.style.display = (session === "PAGI" || session === "SORE") ? "block" : "none";
+
+            // Tampilkan tombol SELESAI jika jam >= 20:00 atau masih sebelum jam 04:00 subuh
+            const finishBtn = document.getElementById('btn-selesai');
+            finishBtn.style.display = (now.getHours() >= 20 || now.getHours() < 4) ? "block" : "none";
+
+            // Setel warna font
+            if (isDark) document.body.classList.add('is-dark');
+            else document.body.classList.remove('is-dark');
+        }
+
+        // --- Logika Pencarian Makanan ---
+        function searchFood() {
+            const query = document.getElementById('food-search').value.toLowerCase();
+            const resultsDiv = document.getElementById('search-results');
+            resultsDiv.innerHTML = "";
+            document.getElementById('food-detail').style.display = "none";
+            
+            if (query.length < 1) return;
+
+            const filtered = foodDB.filter(f => f.name.toLowerCase().includes(query));
+            filtered.forEach(food => {
+                const div = document.createElement('div');
+                div.className = "search-item";
+                div.innerText = food.name;
+                div.onclick = () => selectFood(food);
+                resultsDiv.appendChild(div);
+            });
+        }
+
+        function selectFood(food) {
+            selectedFood = food;
+            document.getElementById('selected-food-name').innerText = food.name;
+            document.getElementById('unit-label').innerText = `Masukkan Jumlah (${food.type}):`;
+            document.getElementById('food-qty').value = ""; // Kosongkan input
+            document.getElementById('food-detail').style.display = "block";
+            document.getElementById('search-results').innerHTML = ""; // Tutup hasil cari
+        }
+
+        function addFoodLog() {
+            const qty = parseFloat(document.getElementById('food-qty').value);
+            if (!qty || qty <= 0) return alert("Masukkan jumlah yang valid!");
+
+            const log = {
+                type: 'makan',
+                session: currentSessionName,
+                name: selectedFood.name,
+                qty: qty,
+                unit: selectedFood.type,
+                cal: (selectedFood.cal * qty).toFixed(1),
+                prot: (selectedFood.prot * qty).toFixed(1),
+                carb: (selectedFood.carb * qty).toFixed(1),
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            dailyLogs.push(log);
+            saveAndRefresh();
+            closeModal();
+        }
+
+        // --- Logika Olahraga ---
+        function toggleExerciseFields() {
+            const type = document.getElementById('exercise-type').value;
+            document.getElementById('fields-lari').style.display = (type === 'Lari') ? 'block' : 'none';
+            document.getElementById('fields-reps').style.display = (type !== 'Lari') ? 'block' : 'none';
+        }
+
+        function addExerciseLog() {
+            const type = document.getElementById('exercise-type').value;
+            const time = document.getElementById('ex-time').value;
+            
+            if(!time || time <= 0) return alert("Masukkan waktu olahraga!");
+
+            let detail = "";
+            if (type === 'Lari') {
+                const dist = document.getElementById('run-dist').value;
+                if(!dist) return alert("Masukkan jarak tempuh!");
+                detail = `${dist} km dalam ${time} mnt`;
+            } else {
+                const reps = document.getElementById('ex-reps').value;
+                if(!reps) return alert("Masukkan jumlah repetisi!");
+                detail = `${reps} repetisi dalam ${time} mnt`;
+            }
+
+            const log = {
+                type: 'olahraga',
+                session: currentSessionName,
+                name: type,
+                detail: detail,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            dailyLogs.push(log);
+            saveAndRefresh();
+            closeModal();
+        }
+
+        // --- Render UI Data ---
+        function renderSessionLogs() {
+            const container = document.getElementById('session-logs');
+            const currentLogs = dailyLogs.filter(l => l.session === currentSessionName);
+            
+            if (currentLogs.length === 0) {
+                container.innerHTML = '<p style="opacity: 0.6; font-size: 0.95rem; text-align:center;">Belum ada aktivitas terekam.</p>';
+                return;
+            }
+
+            container.innerHTML = currentLogs.map(log => `
+                <div class="log-item">
+                    <div>
+                        <div style="font-size:1.1rem; margin-bottom:3px;">${log.type === 'makan' ? '🍱' : '🏃'} <b>${log.name}</b></div>
+                        <div style="font-size:0.8rem; opacity:0.8;">⏰ ${log.time}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:800; color:${log.type === 'makan' ? '#e67e22' : '#27ae60'};">${log.type === 'makan' ? log.cal + ' kcal' : ''}</div>
+                        <div style="font-size:0.85rem; opacity:0.9;">${log.type === 'makan' ? log.qty + ' ' + log.unit : log.detail}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showSummary() {
+            const modal = document.getElementById('modal-summary');
+            document.getElementById('summary-date').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            let totalCal = 0, totalProt = 0, totalCarb = 0;
+            let listHtml = "";
+
+            dailyLogs.forEach(log => {
+                if (log.type === 'makan') {
+                    totalCal += parseFloat(log.cal);
+                    totalProt += parseFloat(log.prot);
+                    totalCarb += parseFloat(log.carb);
+                    listHtml += `<div style="margin-bottom:8px; border-bottom:1px solid #eee; padding-bottom:5px;"><b>🍱 ${log.name}</b> (${log.qty}${log.unit}) <br><span style="color:#e67e22; font-weight:600;">+${log.cal} kcal</span> | Prot: ${log.prot}g | Karbo: ${log.carb}g</div>`;
+                } else {
+                    listHtml += `<div style="margin-bottom:8px; border-bottom:1px solid #eee; padding-bottom:5px;"><b>🏃 ${log.name}</b> <br><span style="color:#27ae60; font-weight:600;">${log.detail}</span></div>`;
+                }
+            });
+
+            document.getElementById('sum-cal').innerText = Math.round(totalCal);
+            document.getElementById('sum-prot').innerText = totalProt.toFixed(1);
+            document.getElementById('sum-carb').innerText = totalCarb.toFixed(1);
+            document.getElementById('summary-list').innerHTML = listHtml || "<p style='text-align:center;'>Tidak ada aktivitas hari ini.</p>";
+            
+            modal.style.display = "flex";
+        }
+
+        // --- Helper & Utility ---
+        function saveAndRefresh() {
+            localStorage.setItem('flux_logs', JSON.stringify(dailyLogs));
+            renderSessionLogs(); // Render ulang log setelah nambah data
+        }
+
+        function openModal(id) { 
+            document.getElementById(id).style.display = "flex";
+            if(id === 'modal-makan') {
+                document.getElementById('food-search').value = "";
+                document.getElementById('food-detail').style.display = "none";
+                document.getElementById('search-results').innerHTML = "";
+            } else if (id === 'modal-olahraga') {
+                document.getElementById('run-dist').value = "";
+                document.getElementById('ex-reps').value = "";
+                document.getElementById('ex-time').value = "";
+            }
+        }
+
+        function closeModal() { 
+            document.querySelectorAll('.modal').forEach(m => m.style.display = "none"); 
+        }
+
+        function saveSettings() {
+            settings.pagi = document.getElementById('set-pagi').value;
+            settings.siang = document.getElementById('set-siang').value;
+            settings.sore = document.getElementById('set-sore').value;
+            settings.malam = document.getElementById('set-malam').value;
+            localStorage.setItem('flux_settings', JSON.stringify(settings));
+            closeModal();
+            // Panggil ulang app cycle biar kalau jam berubah langsung ngefek backgroundnya
+            updateAppCycle(new Date()); 
+        }
+
+        function updateSettingsUI() {
+            document.getElementById('set-pagi').value = settings.pagi;
+            document.getElementById('set-siang').value = settings.siang;
+            document.getElementById('set-sore').value = settings.sore;
+            document.getElementById('set-malam').value = settings.malam;
+        }
+
+        // Tutup modal kalau klik area luar modal
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) closeModal();
+        }
+
+        // Eksekusi fungsi pertama kali
+        init();
+    </script>
+</body>
+</html>
+
